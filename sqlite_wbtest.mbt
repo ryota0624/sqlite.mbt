@@ -53,7 +53,8 @@ test "sqlite_bind_text" {
   // Verify（sqlite_column_textを使用）
   let stmt2 = sqlite_prepare(db, cstring("SELECT name FROM t WHERE id = 1"))
   assert_eq(sqlite_step(stmt2), SQLITE_ROW)
-  let _ = sqlite_column_text(stmt2, 0) // Get as Bytes type
+  let got_column_text = sqlite_column_text(stmt2, 0) // Get as Bytes type
+  assert_eq(got_column_text.to_string(), "hello")
   sqlite_finalize(stmt2)
   sqlite_close(db)
 }
@@ -773,7 +774,7 @@ test "statement_iterator_map" {
   assert_true(db.exec("INSERT INTO users VALUES (2, 'Bob', 25)"))
 
   // Test map method with iter()
-  let stmt = match db.query("SELECT id, age FROM users") {
+  let stmt = match db.query("SELECT id, age, name FROM users") {
     Some(s) => s
     None => abort("Failed to prepare statement")
   }

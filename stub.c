@@ -4,6 +4,22 @@
 #include <string.h>
 #include <stdlib.h>
 
+// This function is responsible for correctly converting a char* to a moonbit_string_t with a GC header
+moonbit_string_t cstr_to_moonbit_str(char *ptr) {
+  if (ptr == NULL) {
+    return moonbit_make_string(0, 0);
+  }
+  int32_t len = strlen(ptr);
+  // moonbit_make_string allocates a MoonBit string object with a GC header
+  moonbit_string_t ms = moonbit_make_string(len, 0);
+  for (int i = 0; i < len; i++) {
+    ms[i] = (uint16_t)ptr[i]; // Assuming ASCII compatibility
+  }
+  // Note: Whether to free(ptr) depends on the C library's API contract.
+  // If the memory returned by version() needs to be freed by the caller, it should be freed here.
+  return ms;
+}
+
 // MoonBitのBytesからC文字列を取得するヘルパー
 // @encoding.encode_utf8()はUTF-8エンコーディングなので、そのままコピーしてNULL終端を追加
 static char* bytes_to_cstring(moonbit_bytes_t bytes) {

@@ -72,8 +72,15 @@ pub extern "C" fn sqlite_step(stmt : Sqlite3Stmt) -> Int = "sqlite_step"
 pub extern "C" fn sqlite_column_int(stmt : Sqlite3Stmt, col : Int) -> Int = "sqlite_column_int"
 
 ///|
+type CStr
+
+///|
+#borrow(str)
+extern "C" fn CStr::to_string(str : Self) -> String = "cstr_to_moonbit_str"
+
+///|
 #borrow(stmt)
-pub extern "C" fn sqlite_column_text(stmt : Sqlite3Stmt, col : Int) -> Bytes = "sqlite_column_text"
+pub extern "C" fn sqlite_column_text(stmt : Sqlite3Stmt, col : Int) -> CStr = "sqlite_column_text"
 
 ///|
 #borrow(stmt)
@@ -469,7 +476,7 @@ pub(all) enum SqlValue {
   Double(Double)
   Text(Bytes)
   Blob(Bytes)
-}
+} derive(Show)
 
 // Statement Iterator API
 
@@ -511,7 +518,7 @@ pub fn Statement::column_int(self : Statement, col : Int) -> Int {
 
 ///|
 pub fn Statement::column_text(self : Statement, col : Int) -> Bytes {
-  sqlite_column_text(self.stmt, col)
+  sqlite_column_text(self.stmt, col).to_string() |> @encoding.encode(UTF8, _)
 }
 
 ///|
@@ -549,7 +556,11 @@ pub fn Statement::column(self : Statement, col : Int) -> SqlValue {
     SQLITE_NULL => Null
     SQLITE_INTEGER => Int64(sqlite_column_int64(self.stmt, col))
     SQLITE_FLOAT => Double(sqlite_column_double(self.stmt, col))
-    SQLITE_TEXT => Text(sqlite_column_text(self.stmt, col))
+    SQLITE_TEXT =>
+      Text(
+        sqlite_column_text(self.stmt, col).to_string()
+        |> @encoding.encode(UTF8, _),
+      )
     SQLITE_BLOB => Blob(sqlite_column_blob(self.stmt, col))
     _ => Null
   }
