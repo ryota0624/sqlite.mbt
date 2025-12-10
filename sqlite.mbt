@@ -476,7 +476,7 @@ pub(all) enum SqlValue {
   Double(Double)
   Text(Bytes)
   Blob(Bytes)
-} derive(Show)
+}
 
 // Statement Iterator API
 
