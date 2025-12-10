@@ -774,7 +774,7 @@ test "statement_iterator_map" {
   assert_true(db.exec("INSERT INTO users VALUES (2, 'Bob', 25)"))
 
   // Test map method with iter()
-  let stmt = match db.query("SELECT id, age, name FROM users") {
+  let stmt = match db.query("SELECT id, age FROM users") {
     Some(s) => s
     None => abort("Failed to prepare statement")
   }
