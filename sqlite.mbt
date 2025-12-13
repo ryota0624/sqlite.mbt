@@ -70,6 +70,7 @@ pub extern "C" fn sqlite_step(stmt : Sqlite3Stmt) -> Int = "sqlite_step"
 ///|
 #borrow(stmt)
 pub extern "C" fn sqlite_column_int(stmt : Sqlite3Stmt, col : Int) -> Int = "sqlite_column_int"
+
 ///|
 #borrow(stmt)
 pub extern "C" fn sqlite_column_text(stmt : Sqlite3Stmt, col : Int) -> Bytes = "sqlite_column_text"
@@ -548,11 +549,7 @@ pub fn Statement::column(self : Statement, col : Int) -> SqlValue {
     SQLITE_NULL => Null
     SQLITE_INTEGER => Int64(sqlite_column_int64(self.stmt, col))
     SQLITE_FLOAT => Double(sqlite_column_double(self.stmt, col))
-    SQLITE_TEXT =>
-      Text(
-        sqlite_column_text(self.stmt, col).to_string()
-        |> @encoding.encode(UTF8, _),
-      )
+    SQLITE_TEXT => Text(sqlite_column_text(self.stmt, col))
     SQLITE_BLOB => Blob(sqlite_column_blob(self.stmt, col))
     _ => Null
   }
