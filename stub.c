@@ -4,22 +4,6 @@
 #include <string.h>
 #include <stdlib.h>
 
-// This function is responsible for correctly converting a char* to a moonbit_string_t with a GC header
-moonbit_string_t cstr_to_moonbit_str(char *ptr) {
-  if (ptr == NULL) {
-    return moonbit_make_string(0, 0);
-  }
-  int32_t len = strlen(ptr);
-  // moonbit_make_string allocates a MoonBit string object with a GC header
-  moonbit_string_t ms = moonbit_make_string(len, 0);
-  for (int i = 0; i < len; i++) {
-    ms[i] = (uint16_t)ptr[i]; // Assuming ASCII compatibility
-  }
-  // Note: Whether to free(ptr) depends on the C library's API contract.
-  // If the memory returned by version() needs to be freed by the caller, it should be freed here.
-  return ms;
-}
-
 // MoonBitのBytesからC文字列を取得するヘルパー
 // @encoding.encode_utf8()はUTF-8エンコーディングなので、そのままコピーしてNULL終端を追加
 static char* bytes_to_cstring(moonbit_bytes_t bytes) {
@@ -137,8 +121,12 @@ double sqlite_column_double(sqlite3_stmt* stmt, int32_t col) {
     return sqlite3_column_double(stmt, col);
 }
 
-const char* sqlite_column_text(sqlite3_stmt* stmt, int32_t col) {
-    return (const char*)sqlite3_column_text(stmt, col);
+moonbit_bytes_t sqlite_column_text(sqlite3_stmt* stmt, int32_t col) {
+    const char* text_str = (const char*)sqlite3_column_text(stmt, col);
+    int32_t text_str_len = strlen(text_str);
+    moonbit_bytes_t mb_bytes = moonbit_make_bytes(strlen(text_str), 0);
+    memcpy(mb_bytes, text_str, text_str_len);
+    return mb_bytes;
 }
 
 // ステートメントをリセット（再利用可能に）
@@ -174,8 +162,12 @@ int64_t sqlite_column_int64(sqlite3_stmt* stmt, int32_t col) {
     return sqlite3_column_int64(stmt, col);
 }
 
-const void* sqlite_column_blob(sqlite3_stmt* stmt, int32_t col) {
-    return sqlite3_column_blob(stmt, col);
+moonbit_bytes_t sqlite_column_blob(sqlite3_stmt* stmt, int32_t col) {
+    const void* blob = sqlite3_column_blob(stmt, col);
+    int32_t blob_len = sqlite3_column_bytes(stmt, col);
+    moonbit_bytes_t mb_bytes = moonbit_make_bytes(blob_len, 0);
+    memcpy(mb_bytes, blob, blob_len);
+    return mb_bytes;
 }
 
 int32_t sqlite_column_bytes(sqlite3_stmt* stmt, int32_t col) {

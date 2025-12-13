@@ -70,17 +70,9 @@ pub extern "C" fn sqlite_step(stmt : Sqlite3Stmt) -> Int = "sqlite_step"
 ///|
 #borrow(stmt)
 pub extern "C" fn sqlite_column_int(stmt : Sqlite3Stmt, col : Int) -> Int = "sqlite_column_int"
-
-///|
-type CStr
-
-///|
-#borrow(str)
-extern "C" fn CStr::to_string(str : Self) -> String = "cstr_to_moonbit_str"
-
 ///|
 #borrow(stmt)
-pub extern "C" fn sqlite_column_text(stmt : Sqlite3Stmt, col : Int) -> CStr = "sqlite_column_text"
+pub extern "C" fn sqlite_column_text(stmt : Sqlite3Stmt, col : Int) -> Bytes = "sqlite_column_text"
 
 ///|
 #borrow(stmt)
